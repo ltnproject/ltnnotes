@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memo Notes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: background 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .auth-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .user-info {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-email {
+            font-weight: 600;
+        }
+
+        .auth-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+            margin: 5px;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .auth-btn.secondary {
+            background: #6c757d;
+        }
+
+        .auth-btn.secondary:hover {
+            box-shadow: 0 5px 15px rgba(108, 117, 125, 0.4);
+        }
+
+        .status {
+            text-align: center;
+            color: white;
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            font-size: 0.9em;
+        }
+
+        .status.loading {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .status.error {
+            background: rgba(255, 107, 107, 0.8);
+        }
+
+        .note-input-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        input[type="text"], input[type="email"], input[type="password"] {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 1.1em;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 1em;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            min-height: 120px;
+            resize: vertical;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .note-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+
+        .note-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .note-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            word-wrap: break-word;
+        }
+
+        .note-content {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+
+        .note-date {
+            font-size: 0.85em;
+            color: #999;
+            margin-bottom: 15px;
+        }
+
+        .note-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-delete {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.2s;
+        }
+
+        .btn-delete:hover {
+            background: #ee5a52;
+        }
+
+        .btn-delete:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: white;
+            padding: 60px 20px;
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            padding: 30px 20px;
+            margin-top: 40px;
+            opacity: 0.9;
+            font-size: 0.9em;
+        }
+
+        footer a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .notes-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="https://ltnproject.github.io/dashboard/" class="back-btn">← Back to Dashboard</a>
+            <h1>📝 Memo Notes</h1>
+            <p class="subtitle">Your personal cloud-synced note-taking space</p>
+        </header>
+
+        <div id="statusMessage" class="status" style="display: none;"></div>
+
+        <!-- Authentication Section -->
+        <div id="authSection" class="auth-section">
+            <h2 style="margin-bottom: 20px;">Sign In to Access Your Notes</h2>
+            <div class="input-group">
+                <input type="email" id="authEmail" placeholder="Email address">
+            </div>
+            <div class="input-group">
+                <input type="password" id="authPassword" placeholder="Password">
+            </div>
+            <button class="auth-btn" onclick="signIn()">Sign In</button>
+            <button class="auth-btn secondary" onclick="signUp()">Create Account</button>
+            <button class="auth-btn secondary" onclick="signInAnonymously()">Continue as Guest</button>
+        </div>
+
+        <!-- User Info Section -->
+        <div id="userSection" class="user-info hidden">
+            <span class="user-email" id="userEmail"></span>
+            <button class="auth-btn secondary" onclick="signOut()">Sign Out</button>
+        </div>
+
+        <!-- Notes Section -->
+        <div id="notesSection" class="hidden">
+            <div class="note-input-section">
+                <div class="input-group">
+                    <input type="text" id="noteTitle" placeholder="Note title...">
+                </div>
+                <div class="input-group">
+                    <textarea id="noteContent" placeholder="Write your memo here..."></textarea>
+                </div>
+                <button class="btn" id="addBtn" onclick="addNote()">Add Note</button>
+            </div>
+
+            <div id="notesContainer" class="notes-grid"></div>
+        </div>
+
+        <footer>
+            <p>© 2025 <a href="https://ltnproject.github.io/dashboard/" target="_blank">Ltn Project</a> by Jacob</p>
+        </footer>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut as firebaseSignOut, onAuthStateChanged, signInAnonymously as firebaseSignInAnonymously } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, where, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCR0N_38AlL9gWd9sOII84Nk0L2lEH5FkM",
+            authDomain: "memonotepad-4b28c.firebaseapp.com",
+            projectId: "memonotepad-4b28c",
+            storageBucket: "memonotepad-4b28c.firebasestorage.app",
+            messagingSenderId: "879113373452",
+            appId: "1:879113373452:web:f270af223965e666896b29",
+            measurementId: "G-Q3S1H6VPE4"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let notes = [];
+        let currentUser = null;
+
+        function showStatus(message, type = 'loading') {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.textContent = message;
+            statusEl.className = `status ${type}`;
+            statusEl.style.display = 'block';
+            
+            if (type !== 'loading') {
+                setTimeout(() => {
+                    statusEl.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        // Authentication state observer
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            if (user) {
+                document.getElementById('authSection').classList.add('hidden');
+                document.getElementById('userSection').classList.remove('hidden');
+                document.getElementById('notesSection').classList.remove('hidden');
+                
+                const emailDisplay = user.isAnonymous ? 'Guest User' : user.email;
+                document.getElementById('userEmail').textContent = emailDisplay;
+                
+                loadNotes();
+            } else {
+                document.getElementById('authSection').classList.remove('hidden');
+                document.getElementById('userSection').classList.add('hidden');
+                document.getElementById('notesSection').classList.add('hidden');
+            }
+        });
+
+        window.signUp = async function() {
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value;
+
+            if (!email || !password) {
+                showStatus('Please enter email and password', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showStatus('Password must be at least 6 characters', 'error');
+                return;
+            }
+
+            try {
+                showStatus('Creating account...', 'loading');
+                await createUserWithEmailAndPassword(auth, email, password);
+                showStatus('Account created successfully!', 'success');
+            } catch (error) {
+                console.error('Sign up error:', error);
+                showStatus(error.message, 'error');
+            }
+        }
+
+        window.signIn = async function() {
+            const email = document.getElementById('authEmail').value.trim();
+            const password = document.getElementById('authPassword').value;
+
+            if (!email || !password) {
+                showStatus('Please enter email and password', 'error');
+                return;
+            }
+
+            try {
+                showStatus('Signing in...', 'loading');
+                await signInWithEmailAndPassword(auth, email, password);
+                showStatus('Signed in successfully!', 'success');
+            } catch (error) {
+                console.error('Sign in error:', error);
+                showStatus('Invalid email or password', 'error');
+            }
+        }
+
+        window.signInAnonymously = async function() {
+            try {
+                showStatus('Signing in as guest...', 'loading');
+                await firebaseSignInAnonymously(auth);
+                showStatus('Signed in as guest!', 'success');
+            } catch (error) {
+                console.error('Anonymous sign in error:', error);
+                showStatus('Failed to sign in as guest', 'error');
+            }
+        }
+
+        window.signOut = async function() {
+            try {
+                await firebaseSignOut(auth);
+                document.getElementById('authEmail').value = '';
+                document.getElementById('authPassword').value = '';
+            } catch (error) {
+                console.error('Sign out error:', error);
+                showStatus('Failed to sign out', 'error');
+            }
+        }
+
+        async function loadNotes() {
+            if (!currentUser) return;
+
+            try {
+                showStatus('Loading notes...', 'loading');
+                const q = query(
+                    collection(db, "notes"),
+                    where("userId", "==", currentUser.uid),
+                    orderBy("timestamp", "desc")
+                );
+                const querySnapshot = await getDocs(q);
+                
+                notes = [];
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    notes.push({
+                        id: doc.id,
+                        title: data.title,
+                        content: data.content,
+                        date: data.timestamp ? new Date(data.timestamp.seconds * 1000).toLocaleString() : 'Just now'
+                    });
+                });
+                
+                renderNotes();
+                document.getElementById('statusMessage').style.display = 'none';
+            } catch (error) {
+                console.error('Error loading notes:', error);
+                showStatus('Failed to load notes. Please refresh the page.', 'error');
+            }
+        }
+
+        window.addNote = async function() {
+            if (!currentUser) {
+                showStatus('Please sign in first', 'error');
+                return;
+            }
+
+            const titleInput = document.getElementById('noteTitle');
+            const contentInput = document.getElementById('noteContent');
+            const addBtn = document.getElementById('addBtn');
+            
+            const title = titleInput.value.trim();
+            const content = contentInput.value.trim();
+
+            if (!title && !content) {
+                alert('Please enter a title or content for your note');
+                return;
+            }
+
+            try {
+                addBtn.disabled = true;
+                showStatus('Saving note...', 'loading');
+
+                await addDoc(collection(db, "notes"), {
+                    title: title || 'Untitled Note',
+                    content: content,
+                    userId: currentUser.uid,
+                    timestamp: serverTimestamp()
+                });
+
+                titleInput.value = '';
+                contentInput.value = '';
+                titleInput.focus();
+
+                await loadNotes();
+                document.getElementById('statusMessage').style.display = 'none';
+            } catch (error) {
+                console.error('Error adding note:', error);
+                showStatus('Failed to save note. Please try again.', 'error');
+            } finally {
+                addBtn.disabled = false;
+            }
+        }
+
+        window.deleteNote = async function(id) {
+            if (!currentUser) return;
+
+            if (confirm('Are you sure you want to delete this note?')) {
+                try {
+                    showStatus('Deleting note...', 'loading');
+                    await deleteDoc(doc(db, "notes", id));
+                    await loadNotes();
+                    document.getElementById('statusMessage').style.display = 'none';
+                } catch (error) {
+                    console.error('Error deleting note:', error);
+                    showStatus('Failed to delete note. Please try again.', 'error');
+                }
+            }
+        }
+
+        function renderNotes() {
+            const container = document.getElementById('notesContainer');
+            
+            if (notes.length === 0) {
+                renderEmptyState();
+                return;
+            }
+
+            container.innerHTML = notes.map(note => `
+                <div class="note-card">
+                    <div class="note-title">${escapeHtml(note.title)}</div>
+                    <div class="note-content">${escapeHtml(note.content)}</div>
+                    <div class="note-date">${note.date}</div>
+                    <div class="note-actions">
+                        <button class="btn-delete" onclick="deleteNote('${note.id}')">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderEmptyState() {
+            const container = document.getElementById('notesContainer');
+            container.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-state-icon">📋</div>
+                    <p>No notes yet. Start by creating your first memo!</p>
+                </div>
+            `;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        document.getElementById('noteContent').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                addNote();
+            }
+        });
+
+        document.getElementById('authPassword').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                signIn();
+            }
+        });
+    </script>
+</body>
+</html>
